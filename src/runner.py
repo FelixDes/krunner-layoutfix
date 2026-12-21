@@ -112,6 +112,9 @@ def serve(plugin):
                 invocation.return_value(GLib.Variant("(a(sssida{sv}))", (matches,)))
             elif method == "Run":
                 match_id, _action_id = args.unpack()
+                if not apps.is_installed(match_id):
+                    invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", "unknown application id")
+                    return
                 apps.launch(match_id)
                 invocation.return_value(None)
             elif method == "Actions":
