@@ -91,6 +91,15 @@ def load_apps(extra_languages=()):
     return [_app(info, extra_languages) for info in Gio.AppInfo.get_all() if _searchable(info)]
 
 
+def is_installed(app_id):
+    """Whether app_id is the id of an installed application.
+
+    Run() gets its match id from the D-Bus caller, so it is checked here before
+    the id is passed on to kstart: any process in the session can call Run().
+    """
+    return any((info.get_id() or "").removesuffix(".desktop") == app_id for info in Gio.AppInfo.get_all())
+
+
 def launch(app_id):
     """Start an app the way Plasma does.
 

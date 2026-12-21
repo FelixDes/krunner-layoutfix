@@ -140,3 +140,11 @@ def test_system_settings_pages_are_searchable_other_hidden_entries_are_not(entry
     assert not apps._searchable(entry(Name="PDF", NoDisplay="true", **{"X-KDE-AliasFor": "okular"}))
     assert not apps._searchable(entry(Name="Helper", NoDisplay="true"))
     assert apps._searchable(entry(Name="Steam"))
+
+
+def test_only_installed_app_ids_are_launched(entry, monkeypatch):
+    steam = entry(Name="Steam")
+    monkeypatch.setattr(apps.Gio.AppInfo, "get_all", lambda: [steam])
+    assert apps.is_installed(steam.get_id().removesuffix(".desktop"))
+    assert not apps.is_installed("bogus.id")
+    assert not apps.is_installed("--help")
